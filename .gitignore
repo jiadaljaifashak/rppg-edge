@@ -1,0 +1,27 @@
+# --- PRIVACY: raw data never leaves this laptop ---
+data/raw/
+*.mp4
+*.mov
+*.MOV
+*.avi
+*.mkv
+*.jpg
+*.jpeg
+# face-visualisation output (contains faces)
+viz/
+
+# models are downloaded on demand
+models/*.task
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

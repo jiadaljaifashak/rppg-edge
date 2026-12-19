@@ -1,0 +1,18 @@
+[project]
+name = "rppg-edge"
+version = "0.1.0"
+description = "Contactless heart rate (rPPG) validated against fingertip PPG on South Asian participants"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["*.md"]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,4 @@
+# Store text files with LF so shell scripts (reproduce.sh) also run on Linux/macOS clones
+* text=auto eol=lf
+*.png binary
+*.npz binary
