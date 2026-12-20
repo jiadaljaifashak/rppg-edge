@@ -84,8 +84,18 @@ DEVICES = ("s24fe", "tabs10fe", "droidcam")
 SESSION_ID_PATTERN = r"^P(\d{2})_C([1-6])_(s24fe|tabs10fe|droidcam)$"
 
 # --------------------------------------------------------------------------- hardware (M1)
+SERIAL_PORT = "COM3"  # ESP32-C3 SuperMini native USB on Jiad's PC; override with --port
 SERIAL_BAUD = 115200
 SYNC_FLASHES = 3
 SYNC_ON_MS = 200
 SYNC_OFF_MS = 300
+SESSION_DURATION_S = 90.0  # default logging time between the start and end sync bursts
+START_DELAY_S = 12.0  # after Enter: time to settle (finger on sensor, sit still) before sync
+SENSOR_RATE_TOL = 0.02  # warn if the measured sample rate is off by more than 2 %
+SENSOR_MAX_GAP_S = 0.030  # warn on gaps between samples longer than this
+FINGER_IR_MIN = 50_000  # IR below this means no finger on the sensor
 MAX_SYNC_RESIDUAL_S = 0.050
+MIN_SYNC_MATCHES = 3
+# Shutter time assumed when refining LED edges to sub-frame precision (spec: 1/50 or 1/100).
+# Recorded per session in meta.json; this is only the fallback.
+DEFAULT_EXPOSURE_S = 1 / 50

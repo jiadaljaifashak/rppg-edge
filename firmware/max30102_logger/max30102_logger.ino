@@ -11,7 +11,8 @@
 //   S,<micros>,<index>      sync LED switched ON (index counts from 0 across the session)
 //   I,<text>                info / errors
 // Host commands: 'b' = blink 3 sync flashes (200 ms on / 300 ms off), 'p' = ping,
-//                'l' = toggle the LED steady on/off (wiring check, aiming; no S line).
+//                'l' = toggle the LED steady on/off (wiring check, aiming; no S line),
+//                'r' / 'w' / 'x' = blue status LED on (logging) / fast blink (warning) / off.
 //
 // Timestamps: a sample's micros() is when it was read from the FIFO, not when it was
 // measured. The FIFO is drained every loop, so the lag is small, but the host should
@@ -26,6 +27,14 @@
 constexpr int PIN_SDA = 6;
 constexpr int PIN_SCL = 7;
 constexpr int PIN_SYNC_LED = 1;
+// Onboard blue LED (active LOW). Used as a status light for the person being recorded, so
+// a session can run with the PC monitor off. It sits on the desk, out of the camera frame.
+// GPIO8 is a strapping pin, but only its level at reset matters; driving it later is fine.
+constexpr int PIN_STATUS_LED = 8;
+constexpr uint32_t STATUS_WARN_HALF_US = 100000;  // fast blink: 5 Hz
+// Status light: OFF, ON (logging) or WARN (fast blink: finger off the sensor). Declared up
+// here because the Arduino builder auto-generates function prototypes that use it.
+enum StatusMode { STATUS_OFF, STATUS_ON, STATUS_WARN };
 
 constexpr uint32_t SERIAL_BAUD = 115200;
 constexpr uint32_t I2C_HZ = 400000;  // fast mode: FIFO reads keep up easily at 100 Hz
@@ -83,10 +92,39 @@ void updateBlink() {
   }
 }
 
+StatusMode statusMode = STATUS_OFF;
+uint32_t statusNextUs = 0;
+bool statusLit = false;
+
+void setStatusLit(bool lit) {
+  statusLit = lit;
+  digitalWrite(PIN_STATUS_LED, lit ? LOW : HIGH);  // active low
+}
+
+void setStatus(StatusMode m) {
+  statusMode = m;
+  setStatusLit(m != STATUS_OFF);
+  statusNextUs = micros() + STATUS_WARN_HALF_US;
+}
+
+void updateStatus() {
+  if (statusMode != STATUS_WARN) return;
+  uint32_t now = micros();
+  if ((int32_t)(now - statusNextUs) < 0) return;
+  setStatusLit(!statusLit);
+  statusNextUs = now + STATUS_WARN_HALF_US;
+}
+
 void handleCommands() {
   while (Serial.available()) {
     char c = Serial.read();
-    if (c == 'b') {
+    if (c == 'r') {
+      setStatus(STATUS_ON);
+    } else if (c == 'w') {
+      setStatus(STATUS_WARN);
+    } else if (c == 'x') {
+      setStatus(STATUS_OFF);
+    } else if (c == 'b') {
       startBlink();
     } else if (c == 'p') {
       Serial.println("I,pong");
@@ -103,6 +141,8 @@ void handleCommands() {
 void setup() {
   pinMode(PIN_SYNC_LED, OUTPUT);
   digitalWrite(PIN_SYNC_LED, LOW);
+  pinMode(PIN_STATUS_LED, OUTPUT);
+  setStatus(STATUS_OFF);
   Serial.begin(SERIAL_BAUD);
   uint32_t t0 = millis();
   while (!Serial && millis() - t0 < 3000) {
@@ -122,6 +162,7 @@ void setup() {
 
 void loop() {
   handleCommands();
+  updateStatus();
   updateBlink();
   sensor.check();  // pull all new samples from the sensor FIFO
   while (sensor.available()) {
