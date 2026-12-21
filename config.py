@@ -79,9 +79,12 @@ CONDITIONS: dict[str, str] = {
     "C4": "talking",
     "C5": "slow head turns",
     "C6": "still, after 20 squats",
+    # Added 21 Dec 2026 (not in the original protocol): the phone's normal video mode, with
+    # auto exposure / white balance / focus, to show what the manual Pro Video settings buy.
+    "C7": "still, room light, default camera mode (auto settings)",
 }
 DEVICES = ("s24fe", "tabs10fe", "droidcam")
-SESSION_ID_PATTERN = r"^P(\d{2})_C([1-6])_(s24fe|tabs10fe|droidcam)$"
+SESSION_ID_PATTERN = r"^P(\d{2})_C([1-7])_(s24fe|tabs10fe|droidcam)$"
 
 # --------------------------------------------------------------------------- hardware (M1)
 SERIAL_PORT = "COM3"  # ESP32-C3 SuperMini native USB on Jiad's PC; override with --port
