@@ -10,6 +10,7 @@ from capture.align import (
     SyncError,
     detect_rising_edges,
     detect_sync_edges,
+    led_measure,
     match_and_fit,
     sample_times,
 )
@@ -103,6 +104,24 @@ def test_sync_pattern_found_despite_movement_bigger_than_the_led():
     assert fit.n_matched == 6
     assert fit.residual_rms_s < 0.005
     assert abs(fit.b - b_true) < OFFSET_TOL_S
+
+
+def test_red_measure_follows_a_moving_led_and_ignores_blue_cloth():
+    rng = np.random.default_rng(0)
+    vals = {}
+    for lit in (False, True):
+        out = []
+        for k in range(20):
+            patch = np.zeros((420, 400, 3), np.uint8)
+            patch[...] = (120 + 40 * np.sin(k), 60, 40)  # BGR navy hoodie, brightness swinging
+            patch[:, 200:230] = 235  # white drawstring
+            patch += rng.integers(0, 8, patch.shape, dtype=np.uint8)
+            x, y = 50 + 10 * k, 100 + 5 * k  # LED drifts across the box
+            patch[y : y + 15, x : x + 25] = (40, 40, 230) if lit else (50, 50, 120)
+            out.append(led_measure(patch, "red"))
+        vals[lit] = np.array(out)
+    assert vals[True].min() - vals[False].max() > 50  # lit vs unlit, wherever the LED is
+    assert np.ptp(vals[False]) < 10  # cloth movement barely registers
 
 
 def test_sync_pattern_absent_raises():

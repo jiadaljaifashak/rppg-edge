@@ -10,7 +10,8 @@ Outputs:
   ``data/derived/<id>/meta.json``   LED box and sync-fit summary (merged into existing meta)
   ``results/debug/<id>_sync.png``   LED brightness, detected edges, mapped sync events, PPG
 
-Method: the LED box's brightness (HSV V = max of B, G, R, averaged over the box) is
+Method: the LED box's signal (by default the "redness" of its reddest pixels, so the box
+may be large enough to contain an LED that moves with clothing; see ``led_measure``) is
 detrended with a 1.5 s running median. The known flash pattern (first and last bursts,
 spaced as in the ESP log) is located by normalised cross-correlation; inside each burst
 the rising edges are thresholded with hysteresis and refined to sub-frame precision from
@@ -120,15 +121,38 @@ def sample_times(micros: np.ndarray, fs: float = config.FS_PPG) -> tuple[np.ndar
 
 
 # --------------------------------------------------------------------------- LED edges
-def led_brightness(video: Path, roi: tuple[int, int, int, int]) -> tuple[np.ndarray, np.ndarray]:
-    """Per-frame mean HSV-V inside the LED box, with true frame timestamps."""
+LED_MEASURES = ("red", "v")
+RED_TOP_PX = 100  # "red" measure: mean of this many reddest pixels in the box
+
+
+def led_measure(patch: np.ndarray, measure: str = "red") -> float:
+    """LED signal of one BGR patch.
+
+    ``"v"``: mean HSV-V (max of B, G, R) over the box. Works when the box hugs a still LED.
+    ``"red"``: mean "redness" (R minus the larger of G and B, floored at 0) of the
+    ``RED_TOP_PX`` reddest pixels. It follows a red LED anywhere inside a large box, so the
+    box can cover the whole area an LED clipped to clothing moves through, and a blue or
+    white garment moving in the box adds almost nothing. It stays roughly proportional to
+    how long the LED was lit during the exposure, which the sub-frame refinement needs.
+    """
+    if measure == "v":
+        return float(patch.max(axis=2).mean())
+    p = patch.astype(np.int16)
+    red = (p[..., 2] - np.maximum(p[..., 0], p[..., 1])).ravel()
+    k = min(RED_TOP_PX, red.size)
+    return float(np.maximum(np.partition(red, red.size - k)[-k:], 0).mean())
+
+
+def led_brightness(
+    video: Path, roi: tuple[int, int, int, int], measure: str = "red"
+) -> tuple[np.ndarray, np.ndarray]:
+    """Per-frame LED signal inside the box (see ``led_measure``), with true frame timestamps."""
     from rppg.video_io import iter_frames
 
     x, y, w, h = roi
     t, v = [], []
     for frame, ti in iter_frames(video):
-        patch = frame[y : y + h, x : x + w]
-        v.append(float(patch.max(axis=2).mean()))
+        v.append(led_measure(frame[y : y + h, x : x + w], measure))
         t.append(ti)
     if not t:
         raise SyncError(f"no frames decoded from {video}")
@@ -435,6 +459,7 @@ def align_session(
     roi: tuple[int, int, int, int] | None = None,
     select: bool = False,
     exposure_s: float | None = None,
+    measure: str | None = None,
 ) -> SyncFit:
     video = video or config.DATA_RAW / session / "video.mp4"
     sensor_csv = config.DATA_RAW / session / "sensor.csv"
@@ -447,9 +472,10 @@ def align_session(
     if roi is None:
         roi = select_led_roi(video)
     exposure_s = exposure_s or meta.get("exposure_s") or config.DEFAULT_EXPOSURE_S
+    measure = measure or meta.get("led_measure") or "red"
 
     sl = load_sensor(sensor_csv)
-    t, v = led_brightness(video, roi)
+    t, v = led_brightness(video, roi, measure)
     s_times = sl.s_micros / 1e6
     edges, vd = detect_sync_edges(t, v, s_times, exposure_s)
     fit = match_and_fit(edges, s_times)
@@ -473,7 +499,8 @@ def align_session(
         n_matched=fit.n_matched,
     )
     sync_summary = {k: val for k, val in asdict(fit).items() if k != "pairs"}
-    meta.update({"led_roi": list(roi), "exposure_s": exposure_s, "sync": sync_summary})
+    meta.update({"led_roi": list(roi), "led_measure": measure, "exposure_s": exposure_s,
+                 "sync": sync_summary})  # fmt: skip
     meta_path.write_text(json.dumps(meta, indent=2))
     plot_sync(
         config.RESULTS_DEBUG / f"{session}_sync.png",
@@ -489,12 +516,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--roi", type=int, nargs=4, metavar=("X", "Y", "W", "H"))
     ap.add_argument("--select", action="store_true", help="re-draw the LED box")
     ap.add_argument("--exposure", type=float, help="shutter time in s (default from meta)")
+    ap.add_argument("--measure", choices=LED_MEASURES, help="LED signal (default red)")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     try:
         fit = align_session(
-            a.session, a.video, tuple(a.roi) if a.roi else None, a.select, a.exposure
-        )
+            a.session, a.video, tuple(a.roi) if a.roi else None, a.select, a.exposure,
+            a.measure,
+        )  # fmt: skip
     except SyncError as e:
         print(f"ALIGNMENT FAILED: {e}", file=sys.stderr)
         return 1

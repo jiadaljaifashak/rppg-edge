@@ -15,5 +15,6 @@
     "n_edges": 6,
     "n_sync": 6,
     "drift_fitted": true
-  }
+  },
+  "led_measure": "v"
 }

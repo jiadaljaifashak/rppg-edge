@@ -27,16 +27,18 @@ heart rate can't leak into the resting sessions.
 ## Each session
 
 1. Sit still for 2 minutes first (sessions 1-4).
-2. Start the phone recording.
-3. Run the logger (the terminal waits for Enter, then counts down 12 s before the first flashes):
+2. Run the logger and wait for **"Board OK"**:
 
    ```
-   python -m capture.log_sensor --session P01_C1_s24fe
+   .\.venv\Scripts\python.exe -m capture.log_sensor --session P01_C1_s24fe
    ```
 
-4. Do the condition (below) until the terminal prints `>>> DONE`, then stop the recording.
-5. Copy the video to `data/raw/P01_C1_s24fe/video.mp4`.
-6. Record the settings (it offers your previous answers; press Enter to keep them):
+3. Start the phone recording.
+4. Put your finger on the sensor, then **press Enter**.
+5. Wait for the 12 s countdown and the start flashes, then do the condition (below) until the
+   terminal prints `>>> DONE`. Stop the recording.
+6. Copy the video to `data/raw/P01_C1_s24fe/video.mp4`.
+7. Record the settings (it offers your previous answers; press Enter to keep them):
 
    ```
    python -m capture.session_meta P01_C1_s24fe

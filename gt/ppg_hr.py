@@ -5,8 +5,9 @@
 The IR signal is resampled to a uniform 100 Hz grid, band-passed 0.5-5 Hz and inverted
 (more blood under the finger absorbs more IR, so systole is a dip in the raw signal).
 Beats are the peaks found by ``scipy.signal.find_peaks`` within each window (minimum
-spacing 0.33 s, prominence relative to the window's signal range). HR = 60 / median
-inter-beat interval, on the same window grid as the rPPG estimates.
+spacing 0.33 s, prominence relative to the window's signal range), refined to fractions of
+a sample with a parabola through each peak. HR = 60 / median inter-beat interval, on the
+same window grid as the rPPG estimates.
 
 Quality: a window is rejected if it has fewer than 5 beats, an IBI coefficient of
 variation above 0.25 (finger movement, poor contact), no finger on the sensor, or a gap
@@ -54,6 +55,23 @@ def uniform_ppg(t: np.ndarray, ir: np.ndarray, fs: float = config.FS_PPG) -> Uni
     return UniformPPG(grid, pulse, ir_u, gap)
 
 
+def refine_peaks(x: np.ndarray, peaks: np.ndarray) -> np.ndarray:
+    """Peak positions in fractional samples, from a parabola through each peak and neighbours.
+
+    Whole-sample peaks quantise the IBI to 10 ms at 100 Hz, which is a 2.4 bpm step at
+    120 bpm; the median of a 10 s window then sticks to one step for many windows.
+    """
+    p = peaks.astype(np.float64)
+    ok = (peaks > 0) & (peaks < len(x) - 1)
+    k = peaks[ok]
+    y0, y1, y2 = x[k - 1], x[k], x[k + 1]
+    den = y0 - 2 * y1 + y2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        off = np.where(den < 0, 0.5 * (y0 - y2) / den, 0.0)
+    p[ok] += np.clip(off, -0.5, 0.5)
+    return p
+
+
 @dataclass
 class GTWindow:
     hr_bpm: float
@@ -80,7 +98,7 @@ def window_hr(
     n = len(peaks)
     if n < 2:
         return GTWindow(np.nan, n, np.nan, False, f"too few beats ({n})")
-    ibi = np.diff(peaks) / fs
+    ibi = np.diff(refine_peaks(pulse, peaks)) / fs
     cv = float(ibi.std() / ibi.mean())
     hr = 60.0 / float(np.median(ibi))
     if n < config.PPG_MIN_BEATS:

@@ -1,0 +1,38 @@
+{
+  "led_roi": [
+    0,
+    1500,
+    400,
+    420
+  ],
+  "led_measure": "red",
+  "exposure_s": 0.02,
+  "sync": {
+    "a": 0.9998616596425565,
+    "b": -1665.0942444848813,
+    "residual_rms_s": 0.00015282174167846767,
+    "drift_ppm": -138.34035744353378,
+    "n_matched": 6,
+    "n_edges": 6,
+    "n_sync": 6,
+    "drift_fitted": true
+  },
+  "participant": "P01",
+  "condition": "C6",
+  "condition_desc": "still, after 20 squats",
+  "device": "s24fe",
+  "recording": {
+    "date": "2026-12-21",
+    "camera": "rear",
+    "camera_mode": "pro",
+    "resolution": "1920x1080",
+    "fps": "30",
+    "iso": "320",
+    "shutter": "1/50",
+    "wb_kelvin": "4500",
+    "focus": "manual",
+    "lighting": "room 2 ceiling lights on alongside the tripods lights",
+    "fitzpatrick": "IV",
+    "notes": ""
+  }
+}

@@ -70,3 +70,11 @@ def test_window_outside_recording_rejected():
     up = uniform_ppg(t, ir)
     df = windowed_gt_hr(up, np.array([100.0]))
     assert not bool(df.valid.iloc[0])
+
+
+def test_hr_not_stuck_on_sample_steps():
+    # 118.8 bpm lies between the whole-sample IBIs 0.50 s (120.0) and 0.51 s (117.6)
+    t, ir = synth_ppg(118.8, noise=5.0)
+    up = uniform_ppg(t, ir)
+    df = windowed_gt_hr(up, np.arange(6.0, 50.0, 1.0))
+    assert np.abs(df.hr_gt_bpm - 118.8).max() < 0.6
