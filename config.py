@@ -87,7 +87,7 @@ DEVICES = ("s24fe", "tabs10fe", "droidcam")
 SESSION_ID_PATTERN = r"^P(\d{2})_C([1-7])_(s24fe|tabs10fe|droidcam)$"
 
 # --------------------------------------------------------------------------- hardware (M1)
-SERIAL_PORT = "COM3"  # ESP32-C3 SuperMini native USB on Jiad's PC; override with --port
+SERIAL_PORT = "COM3"  # ESP32-C3 SuperMini native USB on the recording PC; override with --port
 SERIAL_BAUD = 115200
 SYNC_FLASHES = 3
 SYNC_ON_MS = 200

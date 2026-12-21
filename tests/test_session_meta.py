@@ -19,7 +19,7 @@ def test_parse_session_id():
     ids = parse_session_id("P01_C6_s24fe")
     assert ids["participant"] == "P01" and ids["condition"] == "C6"
     assert ids["device"] == "s24fe" and "squats" in ids["condition_desc"]
-    for bad in ("P1_C1_s24fe", "P01_C9_s24fe", "P01_C1_iphone", "test_sync2", "jiad_C1_s24fe"):
+    for bad in ("P1_C1_s24fe", "P01_C9_s24fe", "P01_C1_iphone", "test_sync2", "name_C1_s24fe"):
         with pytest.raises(ValueError):
             parse_session_id(bad)
 

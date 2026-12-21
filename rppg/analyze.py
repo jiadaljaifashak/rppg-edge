@@ -1,6 +1,6 @@
 """Quick per-session rPPG check: HR per method + a debug figure (no face images).
 
-    python -m rppg.analyze test_jiad3 [--roi combined] [--start 8 --end 97]
+    python -m rppg.analyze test_p01_3 [--roi combined] [--start 8 --end 97]
                                       [--no-kf-fix] [--no-motion-fix] [--ref 90 100]
 
 Writes ``results/debug/<id>_rppg_<roi>.png``: per method the band-passed pulse (first 15 s),

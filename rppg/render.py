@@ -1,6 +1,6 @@
 """Render an annotated copy of a session video: ROI outlines, HR readout, live pulse trace.
 
-    python -m rppg.render test_jiad5 --video data/raw/test_jiad/video5.mp4 --start 6 --end 106
+    python -m rppg.render test_p01_5 --video data/raw/test_p01/video5.mp4 --start 6 --end 106
 
 The HR shown at time t is the causally tracked estimate (``rppg.tracking``, forward filter)
 for the 10 s window that *ends* at or before t, i.e. it only uses the past, like a live
