@@ -1,83 +1,179 @@
-# Recording checklist: P01, 21 Dec 2026
+# Recording instructions: P02, P03 and the rest of P01
 
-Five sessions, all P01 on the S24 FE. Record them **in this order**. The squats come last so a raised
-heart rate can't leak into the resting sessions.
+One person at a time. Allow about an hour each. Participants are only ever P02 and P03 in file names
+and notes: no names, and nothing that hints at who they are.
 
-| # | Session id | Condition | Camera mode | Duration |
-|---|---|---|---|---|
-| 1 | `P01_C1_s24fe` | still, room light | Pro Video | 90 s |
-| 2 | `P01_C2_s24fe` | still, dim light | Pro Video, **same settings** | 90 s |
-| 3 | `P01_C5_s24fe` | slow head turns | Pro Video | 90 s |
-| 4 | `P01_C7_s24fe` | still, room light | **normal video mode** | 90 s |
-| 5 | `P01_C6_s24fe` | still, right after 20 squats | Pro Video | **150 s** |
+## Before the first recording
 
-## Once, before the first session
+- [ ] **Consent form signed** by each participant: print [consent_form.pdf](consent_form.pdf) (page 1
+      English, page 2 Bangla; either one is enough). Fill in the video deletion date first. Keep
+      signed forms on paper, or scans in `data/raw/_consent/`, which git ignores.
+- [ ] Pro Video, rear camera: 1080p, 30 fps, ISO 320, 1/50 s, 4500 K, manual focus. Stabilisation,
+      Auto FPS, HDR and filters off. **Focus again for each new person.**
+- [ ] Curtains closed. Phone on the tripod, 60-80 cm from the face, not moving.
+- [ ] Sync LED taped to something that doesn't move, visible in the lower-left of the picture.
+- [ ] Glasses off if comfortable, hair off the forehead, no fresh make-up or cream.
+- [ ] ESP32 plugged in, Arduino Serial Monitor closed.
+- [ ] PowerShell open in the project folder: `cd D:\heart_rate_project`
 
-- [ ] **Close the curtains** for every session. Daylight changes over the afternoon. Without it, all
-      sessions get the same light, and the dim-light session really is dim.
-- [ ] Pro Video: 1080p, 30 fps, ISO 320, 1/50 s, WB 4500 K, manual focus on your face. Stabilisation,
-      Auto FPS, HDR and beauty filters off.
-- [ ] Phone on a stand, 60-80 cm away. The phone must not move for the whole session.
-- [ ] **Sync LED in the frame and on something that doesn't move**: tape it to the chair, desk edge or
-      a box, at the bottom corner of the picture. On the hoodie it worked, but it moves when you breathe
-      and turn your head.
-- [ ] Sensor on the left index finger; that hand rests still on the table.
-- [ ] Arduino Serial Monitor closed; ESP32 plugged in.
+## Every recording
 
-## Each session
-
-1. Sit still for 2 minutes first (sessions 1-4).
-2. Run the logger and wait for **"Board OK"**:
-
-   ```
-   .\.venv\Scripts\python.exe -m capture.log_sensor --session P01_C1_s24fe
-   ```
-
+1. The participant sits still for 2 minutes (not before C6).
+2. Run the command and wait for **"Board OK"**.
 3. Start the phone recording.
-4. Put your finger on the sensor, then **press Enter**.
-5. Wait for the 12 s countdown and the start flashes, then do the condition (below) until the
-   terminal prints `>>> DONE`. Stop the recording.
-6. Copy the video to `data/raw/P01_C1_s24fe/video.mp4`.
-7. Record the settings (it offers your previous answers; press Enter to keep them):
+4. The participant rests a finger **lightly** on the sensor, hand still on the table. **Press Enter.**
+5. After the 12 s countdown and the start flashes, they do the condition until **DONE**.
+6. Stop the phone recording.
+7. Read the last lines. `finger signal: ... GOOD` means carry on. `WEAK` means record it again: same
+   command with ` --force` at the end, and delete the matching phone video.
 
-   ```
-   python -m capture.session_meta P01_C1_s24fe
-   ```
+Copy each video into its session folder as `video.mp4` (all at the end is fine). To keep them apart,
+record in the order below.
 
 ## The conditions
 
-**C1, rest.** Look at the camera, breathe normally, don't talk.
+| Order | Code | Light | What the participant does |
+|---|---|---|---|
+| 1 | C1 | 2 ceiling lights + tripod light | Look at the camera, breathe normally, no talking |
+| 2 | C2 | Tripod light only | Same as C1 |
+| 3 | C3 | One lamp from the side, everything else off | Same as C1 |
+| 4 | C4 | As C1 | Read aloud from a book or newspaper (Bangla is fine) the whole time |
+| 5 | C5 | As C1 | Turn the head slowly left and right, about 30 degrees, one cycle every 3 s |
+| 6 | C7 | As C1 | Same as C1, but the phone is in its **normal video mode**. Switch back afterwards |
+| 7 | C6 | As C1 | Sit still straight after exercise, 150 s |
 
-**C2, dim light.** Keep the camera settings exactly as in C1: don't raise the ISO or slow the shutter.
-The point is less light reaching the camera, not the camera compensating. Turn the ceiling light off,
-curtains closed, and leave light coming in only from a doorway or a lamp elsewhere in the room. Aim for
-about **a quarter of the C1 light**: your face clearly darker, but your eyes and mouth still easy to
-make out on the phone screen. If Pro mode shows an exposure meter, aim for about **-2**. If your face
-is close to black, add a little light: that would test "no light", not "dim light". I'll measure the
-actual face brightness against C1 afterwards and report it.
+C2 uses exactly the light P01 had, so people can be compared. Never change ISO or shutter for it.
+For C3 without a separate lamp, turn off the ceiling lights and move the tripod light to one side.
 
-**C5, head turns.** Turn your head slowly left and right, about ±30° (eyes towards each corner of the
-desk), one full left-centre-right cycle about every 3 seconds. Keep it up for the whole session. Keep
-the sensor hand still on the table.
+### C6: exercise, safely
 
-**C7, normal video mode.** Switch to the phone's normal video mode with everything on automatic, as
-most people would record. Same position, same light as C1, LED still in the frame. Note in
-session_meta which camera (front/rear) you used. Switch back to Pro Video afterwards.
+Optional. **Skip it** for anyone with a heart, blood pressure, breathing, knee or balance problem, or
+who has been told to avoid exertion. Skipping is fine: the other six sessions still count.
 
-**C6, after squats.** Run the logger with a longer duration:
+- 20 squats, **or** a gentler choice: 20 slow stand-ups from a chair, or 1-2 minutes of marching on
+  the spot. Go at a comfortable pace with someone beside them. Stop at any pain, dizziness or
+  breathlessness.
+- Get to "Board OK" **before** the exercise. Afterwards: sit, start the phone recording, finger on,
+  Enter, as quickly as is comfortable.
+- Write which exercise it was in the `session_meta` notes.
 
+## Commands: P02
+
+**C1: Rest, room light**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P02_C1_s24fe
 ```
-python -m capture.log_sensor --session P01_C6_s24fe --duration 150
+
+**C2: Dim light**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P02_C2_s24fe
 ```
 
-1. Phone positioned, LED in frame, terminal ready with the command typed (don't press Enter yet).
-2. Do 20 squats, briskly.
-3. Sit down straight away, start the phone recording, put your finger on the sensor, press Enter.
-4. Sit still and breathe normally. The 150 s captures your heart rate falling back towards rest,
-   which is the most valuable part of today's data.
+**C3: Side lamp only**
 
-## After all five
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P02_C3_s24fe
+```
 
-Tell me they're in `data/raw/`. I'll align, extract and compare them all, and render the overlay videos.
+**C4: Talking**
 
-**Never** commit anything in `data/raw/`: it holds your face.
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P02_C4_s24fe
+```
+
+**C5: Slow head turns**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P02_C5_s24fe
+```
+
+**C7: Phone's normal video mode**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P02_C7_s24fe
+```
+
+**C6: After exercise**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P02_C6_s24fe --duration 150
+```
+
+## Commands: P03
+
+**C1: Rest, room light**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P03_C1_s24fe
+```
+
+**C2: Dim light**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P03_C2_s24fe
+```
+
+**C3: Side lamp only**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P03_C3_s24fe
+```
+
+**C4: Talking**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P03_C4_s24fe
+```
+
+**C5: Slow head turns**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P03_C5_s24fe
+```
+
+**C7: Phone's normal video mode**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P03_C7_s24fe
+```
+
+**C6: After exercise**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P03_C6_s24fe --duration 150
+```
+
+## Commands: P01, still missing
+
+**C3: Side lamp only**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P01_C3_s24fe
+```
+
+**C4: Talking**
+
+```powershell
+.\.venv\Scripts\python.exe -m capture.log_sensor --session P01_C4_s24fe
+```
+
+## Settings, after the recordings
+
+Once per session. Enter keeps the value in brackets. The skin type is asked again for each new person:
+they choose it themselves (I = very fair, always burns; VI = very dark, never burns).
+
+```powershell
+foreach ($c in "C1","C2","C3","C4","C5","C7","C6") { .\.venv\Scripts\python.exe -m capture.session_meta "P02_${c}_s24fe" }
+```
+
+```powershell
+foreach ($c in "C1","C2","C3","C4","C5","C7","C6") { .\.venv\Scripts\python.exe -m capture.session_meta "P03_${c}_s24fe" }
+```
+
+```powershell
+foreach ($c in "C3","C4") { .\.venv\Scripts\python.exe -m capture.session_meta "P01_${c}_s24fe" }
+```
+
+**Never** commit anything in `data/raw/`: it holds faces and consent forms.

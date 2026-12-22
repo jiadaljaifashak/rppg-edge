@@ -238,6 +238,32 @@ def _wait_for(ser, text: str, timeout_s: float) -> bool:
     return False
 
 
+MIN_GOOD_FRAC = 0.8  # below this share of usable windows, recommend recording again
+
+
+def pulse_quality(path: Path) -> tuple[int, int]:
+    """(usable, total) 10 s windows of finger pulse between the two sync bursts.
+
+    Uses the same beat and quality rules as the ground truth (``gt.ppg_hr``), so a weak
+    signal is found while the participant is still seated. It only looks at the finger
+    sensor, never at the camera result, so re-recording on it does not bias the comparison.
+    """
+    from capture.align import load_sensor, sample_times
+    from gt.ppg_hr import uniform_ppg, windowed_gt_hr
+
+    sl = load_sensor(path)
+    if len(sl.s_micros) < 2 * config.SYNC_FLASHES:
+        return 0, 0
+    t, keep = sample_times(sl.d_micros)
+    if keep.sum() < config.WINDOW_S * config.FS_PPG:
+        return 0, 0
+    up = uniform_ppg(t[keep], sl.ir[keep].astype(float))
+    start = sl.s_micros[config.SYNC_FLASHES - 1] / 1e6
+    end = sl.s_micros[-config.SYNC_FLASHES] / 1e6
+    df = windowed_gt_hr(up, np.arange(start, end - config.WINDOW_S, config.STEP_S))
+    return int(df.valid.sum()), len(df)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--session", required=True, help="session id, e.g. P01_C1_s24fe")
@@ -291,6 +317,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     for wmsg in st.warnings:
         print("WARNING:", wmsg)
+    good, total = pulse_quality(out)
+    if total:
+        ok = good >= MIN_GOOD_FRAC * total
+        print(f"finger signal: {good}/{total} windows usable -> {'GOOD' if ok else 'WEAK'}")
+        if not ok:
+            print(
+                "Record this session again: rest the finger lightly and keep it still "
+                "(run the same command with --force; it replaces this sensor file)."
+            )
     return 1 if st.warnings else 0
 
 

@@ -51,13 +51,13 @@ PRO_DEFAULTS = {
 }
 AUTO_SETTINGS = {"camera_mode": "auto", "iso": "auto", "shutter": "auto", "wb_kelvin": "auto",
                  "focus": "auto"}  # fmt: skip
+ROOM_LIGHT = "2 ceiling lights and the tripod light on"
 LIGHTING = {
-    "C1": "room ceiling light on",
-    "C2": "dim: main light off",
-    "C3": "side lamp only",
-    "C7": "room ceiling light on",
+    "C2": "dim: tripod light only, ceiling lights off",
+    "C3": "one lamp from the side only, all other lights off",
 }
 PER_SESSION = {"notes", "lighting"}  # never copied from another session
+PER_PARTICIPANT = {"fitzpatrick"}  # only copied from the same participant's sessions
 
 
 def parse_session_id(session: str) -> dict[str, str]:
@@ -94,13 +94,24 @@ def validate(key: str, value: str) -> str:
 
 
 def previous_settings(session: str, root: Path = config.DATA_DERIVED) -> dict[str, str]:
-    """Capture settings from the most recently written meta.json of another session."""
+    """Settings from the most recently written meta.json of another session.
+
+    Personal fields (``PER_PARTICIPANT``) come only from the same participant, so one
+    person's skin type is never offered as the default for somebody else.
+    """
+    who = parse_session_id(session)["participant"]
+    out: dict[str, str] = {}
     metas = [p for p in root.glob("*/meta.json") if p.parent.name != session]
     for p in sorted(metas, key=lambda p: p.stat().st_mtime, reverse=True):
-        rec = json.loads(p.read_text()).get("recording")
-        if rec:
-            return {k: v for k, v in rec.items() if k in FIELDS and k not in PER_SESSION}
-    return {}
+        meta = json.loads(p.read_text())
+        rec = meta.get("recording", {})
+        for k, v in rec.items():
+            if k not in FIELDS or k in PER_SESSION or k in out or not v:
+                continue
+            if k in PER_PARTICIPANT and meta.get("participant") != who:
+                continue
+            out[k] = v
+    return out
 
 
 def defaults_for(session: str, root: Path = config.DATA_DERIVED) -> dict[str, str]:
@@ -114,7 +125,7 @@ def defaults_for(session: str, root: Path = config.DATA_DERIVED) -> dict[str, st
         d |= {k: v for k, v in previous_settings(session, root).items()
               if k in {"camera", "resolution", "fps", "fitzpatrick"} and v}  # fmt: skip
         d |= AUTO_SETTINGS
-    d["lighting"] = LIGHTING.get(ids["condition"], "room ceiling light on")
+    d["lighting"] = LIGHTING.get(ids["condition"], ROOM_LIGHT)
     return d
 
 

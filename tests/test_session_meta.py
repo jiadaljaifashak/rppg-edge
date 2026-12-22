@@ -63,3 +63,11 @@ def test_auto_mode_defaults_and_return_to_pro(tmp_path):
     os.utime(p, (p.stat().st_atime, p.stat().st_mtime + 10))
     after = defaults_for("P01_C5_s24fe", tmp_path)
     assert after["camera_mode"] == "pro" and after["iso"] == "320"
+
+
+def test_skin_type_is_never_offered_to_another_participant(tmp_path):
+    write_meta("P01_C1_s24fe", {"camera": "rear", "fitzpatrick": "IV"}, tmp_path)
+    other = defaults_for("P02_C1_s24fe", tmp_path)
+    assert other["camera"] == "rear" and other["fitzpatrick"] == ""
+    assert defaults_for("P02_C7_s24fe", tmp_path)["fitzpatrick"] == ""
+    assert defaults_for("P01_C3_s24fe", tmp_path)["fitzpatrick"] == "IV"
