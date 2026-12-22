@@ -1,0 +1,20 @@
+{
+  "led_roi": [
+    0,
+    1400,
+    250,
+    350
+  ],
+  "led_measure": "red",
+  "exposure_s": 0.02,
+  "sync": {
+    "a": 0.9997732189495028,
+    "b": -1033.047382326972,
+    "residual_rms_s": 0.00025663839344806325,
+    "drift_ppm": -226.78105049722674,
+    "n_matched": 6,
+    "n_edges": 6,
+    "n_sync": 6,
+    "drift_fitted": true
+  }
+}
