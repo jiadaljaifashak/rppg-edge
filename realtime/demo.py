@@ -2,6 +2,7 @@
 
     python -m realtime.demo P01_C2_s24fe           # replay in a window (q or Esc quits)
     python -m realtime.demo P01_C2_s24fe --save    # write the clip instead of showing it
+    python -m realtime.demo P01_C2_s24fe --save --blur    # same, with the person unrecognisable
     python -m realtime.demo --source 0             # webcam 0, or a phone's stream URL
 
 Only past frames are used (``realtime/live.py``). For an aligned session the fingertip sensor's
@@ -35,6 +36,7 @@ from rppg.video_io import frame_table, iter_frames
 
 WIDTH = 720
 DISPLAY_LAG_S = 1.0  # pulse curves are drawn this far behind, where the newest filter edge is over
+BLUR_COLS = 10  # picture width left after blurring; a face is then about 5 dots wide
 STAGES = ("landmarks", "colour", "heart rate")
 
 
@@ -106,12 +108,33 @@ def _shade(img, y0, y1):
     img[y0:y1] = (img[y0:y1] * 0.4).astype(np.uint8)
 
 
-def draw(frame, an: Analyser, t: float, span: tuple[float, float], history, sensor, caption: str):
+def anonymise(img: np.ndarray, polys: list[np.ndarray]) -> np.ndarray:
+    """Blur everything except the measured skin patches.
+
+    The whole picture is reduced to ``BLUR_COLS`` columns, not just the detected face, so a frame
+    where face detection fails is blurred too. The detail is thrown away, not only hidden.
+    """
+    h, w = img.shape[:2]
+    small = cv2.resize(img, (BLUR_COLS, max(1, round(BLUR_COLS * h / w))),
+                       interpolation=cv2.INTER_AREA)  # fmt: skip
+    out = cv2.resize(small, (w, h), interpolation=cv2.INTER_CUBIC)
+    if polys:
+        mask = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(mask, polys, 1)
+        out[mask > 0] = img[mask > 0]
+    return out
+
+
+def draw(frame, an: Analyser, t: float, span: tuple[float, float], history, sensor, caption: str,
+         blur: bool = False):  # fmt: skip
     """``history``: (time, bpm) camera readings so far. ``sensor``: None or (ppg, {end: bpm})."""
     s = WIDTH / frame.shape[1]
     img = cv2.resize(frame, (WIDTH, 2 * round(frame.shape[0] * s / 2)))
-    for name, poly in an.polys.items():
-        cv2.polylines(img, [np.round(poly * s).astype(np.int32)], True, ROI_COLOURS_BGR[name], 2,
+    polys = {k: np.round(p * s).astype(np.int32) for k, p in an.polys.items()}
+    if blur:
+        img = anonymise(img, list(polys.values()))
+    for name, poly in polys.items():
+        cv2.polylines(img, [poly], True, ROI_COLOURS_BGR[name], 2,
                       cv2.LINE_AA)  # fmt: skip
     H, W = img.shape[:2]
     _shade(img, 0, 185)
@@ -163,6 +186,7 @@ def main() -> None:
     ap.add_argument("session", nargs="?", help="recorded session to replay")
     ap.add_argument("--source", help="camera number or stream URL instead of a session")
     ap.add_argument("--save", action="store_true", help="write a clip, no window")
+    ap.add_argument("--blur", action="store_true", help="blur all but the measured skin")
     ap.add_argument("--seconds", type=float, help="stop after this long")
     a = ap.parse_args()
     if bool(a.session) == bool(a.source):
@@ -203,7 +227,7 @@ def main() -> None:
                     break
                 span = (max(0.0, t - 60), max(60.0, t))
                 history = [h for h in history if h[0] >= span[0]]
-            img = draw(frame, an, t, span, history, sensor, caption)
+            img = draw(frame, an, t, span, history, sensor, caption, a.blur)
             if a.save:
                 if writer is None:
                     writer = cv2.VideoWriter(str(tmp), cv2.VideoWriter_fourcc(*"mp4v"), 30,
@@ -224,7 +248,7 @@ def main() -> None:
                 break
     if writer is not None:
         writer.release()
-        out = config.VIZ_DIR / f"{a.session}_live_demo.mp4"
+        out = config.VIZ_DIR / f"{a.session}_live_demo{'_blurred' if a.blur else ''}.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-c:v", "libx264", "-crf",
                         "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)],
                        check=True)  # fmt: skip

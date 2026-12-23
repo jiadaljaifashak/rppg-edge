@@ -36,7 +36,7 @@ Session names are `P<participant>_C<condition>_<phone>`, with `_night` for repea
 `test_*` folders are early test recordings of P01, used to develop the processing. They are not part
 of the evaluation.
 
-**Not published:** videos, face images and raw sensor logs with computer timestamps.
+**Not published:** videos and face images (apart from one short, blurred demo clip of P01), and raw sensor logs with computer timestamps.
 
 **Good for:** trying out rPPG signal processing, reproducing this project, teaching.
 **Not for:** medical use, claims about groups of people, or trying to identify participants. Pulse

@@ -11,6 +11,12 @@ synchronised to the video.
 This is a two-person pilot study: it shows how the methods behave, not how accurate they are for
 people in general. **It is not a medical device.**
 
+<img src="docs/demo.gif" width="360" alt="Blurred face with three outlined skin patches. Camera and finger sensor heart rates stay within a few bpm of each other.">
+
+<!-- demo:start -->
+*Part of a recording replayed as if live, using past frames only (`P01_C2_s24fe`). **This is one of the better sessions:** its live error was 1.6 bpm, against 11.2 bpm over all of P01's sessions and 1.0 bpm over P02's.*
+<!-- demo:end -->
+
 ![Camera and sensor heart rate over time in three sessions](results/examples.png)
 
 ## Why
@@ -191,7 +197,8 @@ Median, with the 95th percentile in brackets. 12th Gen Intel(R) Core(TM) i3-1210
 
 ## Privacy and ethics
 
-- No videos, face images or names are in this repository. Published data are average skin colours,
+- The only video here is the 20-second demo clip, blurred except for the measured skin patches. There
+  are no recognisable faces and no participant names. Published data are average skin colours,
   head position and size in the picture, fingertip readings and recording settings. See the
   [data card](data/README.md).
 - Taking part is voluntary, based on a [consent form](docs/consent_form.pdf) in English and Bangla.
@@ -202,6 +209,7 @@ Median, with the 95th percentile in brackets. 12th Gen Intel(R) Core(TM) i3-1210
 
 ```bash
 python -m realtime.demo P01_C1_s24fe     # replay your own recording as if it were live
+python -m realtime.demo P01_C1_s24fe --save --blur   # save a clip with the person blurred
 python -m realtime.demo --source 0       # webcam, or a phone's stream URL
 ```
 

@@ -15,6 +15,7 @@ import config
 from eval.plots import SHORT
 
 README = config.ROOT / "README.md"
+DEMO_SESSION = "P01_C2_s24fe"  # shown in docs/demo.gif
 
 
 def table(rows: list[list[str]], header: list[str]) -> str:
@@ -31,6 +32,17 @@ def headline(s: pd.DataFrame) -> str:
         f"one participant and {val('P01'):.1f} bpm for the other** ({val('all', 'n_sessions'):.0f} "
         f"sessions, {val('all', 'n_windows'):.0f} ten-second windows). The same code and phone "
         "were reliable for one person and not for the other."
+    )
+
+
+def demo(w: pd.DataFrame, e: pd.DataFrame) -> str:
+    g = w[(w.session == DEMO_SESSION) & (w.method == "POS") & (w.roi == "combined") & w.gt_valid]
+    here = (g.hr_live - g.hr_gt).abs().mean()
+    live = e[(e.estimator == "live") & (e.method == "POS")].set_index("participant").mae
+    return (
+        f"*Part of a recording replayed as if live, using past frames only (`{DEMO_SESSION}`). "
+        f"**This is one of the better sessions:** its live error was {here:.1f} bpm, against "
+        f"{live['P01']:.1f} bpm over all of P01's sessions and {live['P02']:.1f} bpm over P02's.*"
     )
 
 
@@ -140,6 +152,7 @@ def main() -> None:
     s = read("summary")
     blocks = {
         "headline": headline(s),
+        "demo": demo(read("windows"), read("estimators")),
         "participants": participants(s),
         "conditions": conditions(read("sessions")),
         "estimators": estimators(read("estimators")),
