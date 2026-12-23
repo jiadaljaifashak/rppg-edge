@@ -1,4 +1,4 @@
-"""rPPG pipeline on synthetic traces with a known heart rate (spec section 9)."""
+"""rPPG pipeline on synthetic traces with a known heart rate."""
 
 from __future__ import annotations
 

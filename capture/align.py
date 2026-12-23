@@ -18,8 +18,8 @@ the rising edges are thresholded with hysteresis and refined to sub-frame precis
 the partly exposed frame. The edges are matched to the firmware's S events and
 ``t_video = a * t_esp + b`` is fitted by least squares; ``a - 1`` is the clock drift.
 
-Deviation from the spec (section 6.3), found on the first real recordings: a global
-threshold from the 5th/95th brightness percentiles fails twice over. The LED is on for
+Why not a global threshold? On the first real recordings, one set
+from the 5th/95th brightness percentiles failed twice over. The LED is on for
 only ~1 % of a session, so the 95th percentile is an "off" frame; and clothing or hand
 movement in the box changes its brightness by more than the LED does. Searching for the
 flash pattern itself avoids both.

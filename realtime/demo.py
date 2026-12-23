@@ -1,9 +1,8 @@
-"""Live heart rate from a face: replay a recording as if it were live, or use a camera.
+"""Heart rate from a face: play a recorded video as if it were live.
 
     python -m realtime.demo P01_C2_s24fe           # replay in a window (q or Esc quits)
     python -m realtime.demo P01_C2_s24fe --save    # write the clip instead of showing it
     python -m realtime.demo P01_C2_s24fe --save --blur    # same, with the person unrecognisable
-    python -m realtime.demo --source 0             # webcam 0, or a phone's stream URL
 
 Only past frames are used (``realtime/live.py``). For an aligned session the fingertip sensor's
 heart rate for the same 10 s is shown beside it; the sensor never influences the camera value.
@@ -19,7 +18,6 @@ import subprocess
 import tempfile
 import time
 from collections import deque
-from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -70,21 +68,6 @@ class Analyser:
         if reading is not None:  # once a second
             self.times["heart rate"].append(1e3 * (t3 - t2))
         return reading
-
-
-def camera_frames(source: str) -> Iterator[tuple[np.ndarray, float, bool]]:
-    cap = cv2.VideoCapture(int(source) if source.isdigit() else source)
-    if not cap.isOpened():
-        raise SystemExit(f"cannot open camera {source!r}")
-    t0 = time.perf_counter()
-    try:
-        while True:
-            ok, frame = cap.read()
-            if not ok:
-                return
-            yield frame, time.perf_counter() - t0, False
-    finally:
-        cap.release()
 
 
 def file_frames(video: Path, start: float, end: float | None):
@@ -183,29 +166,20 @@ def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("session", nargs="?", help="recorded session to replay")
-    ap.add_argument("--source", help="camera number or stream URL instead of a session")
+    ap.add_argument("session", help="recorded session to replay")
     ap.add_argument("--save", action="store_true", help="write a clip, no window")
     ap.add_argument("--blur", action="store_true", help="blur all but the measured skin")
     ap.add_argument("--seconds", type=float, help="stop after this long")
     a = ap.parse_args()
-    if bool(a.session) == bool(a.source):
-        ap.error("give either a session to replay or --source")
-    if a.save and a.source:
-        ap.error("--save is for replays")
 
-    sensor = None
-    if a.session:
-        video = config.DATA_RAW / a.session / "video.mp4"
-        start, end = session_window(a.session)
-        end = end if end is not None else float(frame_table(video)[0][-1])
-        if a.seconds:
-            end = min(end, start + a.seconds)
-        sensor = load_sensor_side(a.session, start, end)
-        frames, span = file_frames(video, start, end), (start, end)
-        caption = "REPLAY of a recording, using past frames only"
-    else:
-        frames, span, caption = camera_frames(a.source), (0.0, 60.0), "LIVE camera"
+    video = config.DATA_RAW / a.session / "video.mp4"
+    start, end = session_window(a.session)
+    end = end if end is not None else float(frame_table(video)[0][-1])
+    if a.seconds:
+        end = min(end, start + a.seconds)
+    sensor = load_sensor_side(a.session, start, end)
+    frames, span = file_frames(video, start, end), (start, end)
+    caption = "REPLAY of a recording, using past frames only"
 
     writer, tmp = None, None
     if a.save:
@@ -222,11 +196,6 @@ def main() -> None:
             r = an(frame, t, key)
             if r is not None:
                 history.append((r.t, r.hr_bpm))
-            if a.source:
-                if a.seconds and t > a.seconds:
-                    break
-                span = (max(0.0, t - 60), max(60.0, t))
-                history = [h for h in history if h[0] >= span[0]]
             img = draw(frame, an, t, span, history, sensor, caption, a.blur)
             if a.save:
                 if writer is None:
@@ -234,10 +203,9 @@ def main() -> None:
                                              (img.shape[1], img.shape[0]))  # fmt: skip
                 writer.write(img)
                 continue
-            wait = 0.0
-            if a.session:  # real speed: show each frame when it is due
-                wait = (t - t0) - (time.perf_counter() - wall0)
-                late = max(late, -wait)
+            # real speed: show each frame when it is due
+            wait = (t - t0) - (time.perf_counter() - wall0)
+            late = max(late, -wait)
             f = min(1.0, 900 / img.shape[0])
             cv2.imshow(title, cv2.resize(img, None, fx=f, fy=f, interpolation=cv2.INTER_AREA))
             # Windows rounds short waits up to about 16 ms, which would add up to a growing delay
@@ -256,8 +224,7 @@ def main() -> None:
         print("wrote", out)
     else:
         cv2.destroyAllWindows()
-        if a.session:
-            print(f"{n} frames; at most {1e3 * late:.0f} ms behind real time")
+        print(f"{n} frames; at most {1e3 * late:.0f} ms behind real time")
     if sensor is not None:
         e = [abs(h - sensor[1][t]) for t, h in history if t in sensor[1]]
         if np.isfinite(e).any():

@@ -14,7 +14,7 @@ people in general. **It is not a medical device.**
 <img src="docs/demo.gif" width="360" alt="Blurred face with three outlined skin patches. Camera and finger sensor heart rates stay within a few bpm of each other.">
 
 <!-- demo:start -->
-*Part of a recording replayed as if live, using past frames only (`P01_C2_s24fe`). **This is one of the better sessions:** its live error was 1.6 bpm, against 11.2 bpm over all of P01's sessions and 1.0 bpm over P02's.*
+*A pre-recorded video played back as if live, using past frames only (`P01_C2_s24fe`). **This is one of the better sessions:** its error in this mode was 1.6 bpm, against 11.2 bpm over all of P01's sessions and 1.0 bpm over P02's.*
 <!-- demo:end -->
 
 ![Camera and sensor heart rate over time in three sessions](results/examples.png)
@@ -144,12 +144,12 @@ rough guide. [Scatter plot](results/scatter.png).
 | POS heart rate from | P02 MAE | P01 MAE |
 | --- | --- | --- |
 | Tracked, offline (main result) | 0.6 | 5.3 |
-| Live: every step uses past frames only | 1.0 | 11.2 |
+| Played back as if live: past frames only | 1.0 | 11.2 |
 | Each window on its own | 5.2 | 14.2 |
 <!-- estimators:end -->
 
-Tracking matters a lot. The main result looks at the whole recording, so a live app should expect the
-second row, which is clearly worse for P01.
+Tracking matters a lot. The main result looks at the whole recording, so an app working in real time should
+expect the second row, which is clearly worse for P01.
 
 <!-- rois:start -->
 | POS, skin area | P02 MAE | P01 MAE |
@@ -205,18 +205,16 @@ Median, with the 95th percentile in brackets. 12th Gen Intel(R) Core(TM) i3-1210
   Participants can withdraw.
 - **Not a medical device.** Don't use it for diagnosis or health decisions.
 
-## Live demo
+## Replay demo
 
 ```bash
 python -m realtime.demo P01_C1_s24fe     # replay your own recording as if it were live
 python -m realtime.demo P01_C1_s24fe --save --blur   # save a clip with the person blurred
-python -m realtime.demo --source 0       # webcam, or a phone's stream URL
 ```
 
-It shows the skin areas, heart rate, pulse and time per step, with the fingertip sensor beside it
-for recorded sessions. The replay needs a video, which this repository doesn't include. A webcam or
-phone stream is compressed more than the recordings used here, so expect it to be less accurate; it
-hasn't been measured.
+It shows the skin areas, heart rate, pulse and time per step, with the fingertip sensor beside
+it. The demo plays a pre-recorded video rather than a live camera, so you need a recording of your
+own: this repository doesn't include any.
 
 ## Reproduce
 
@@ -279,7 +277,7 @@ python -m rppg.extract P01_C1_s24fe
 | `rppg/` | video to heart rate |
 | `gt/` | fingertip signal to reference heart rate |
 | `eval/`, `results/` | metrics, figures, tables |
-| `realtime/` | live demo and speed test |
+| `realtime/` | replay demo and speed test |
 | `data/derived/` | published data |
 
 ## References

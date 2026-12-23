@@ -40,9 +40,10 @@ def demo(w: pd.DataFrame, e: pd.DataFrame) -> str:
     here = (g.hr_live - g.hr_gt).abs().mean()
     live = e[(e.estimator == "live") & (e.method == "POS")].set_index("participant").mae
     return (
-        f"*Part of a recording replayed as if live, using past frames only (`{DEMO_SESSION}`). "
-        f"**This is one of the better sessions:** its live error was {here:.1f} bpm, against "
-        f"{live['P01']:.1f} bpm over all of P01's sessions and {live['P02']:.1f} bpm over P02's.*"
+        f"*A pre-recorded video played back as if live, using past frames only (`{DEMO_SESSION}`). "
+        f"**This is one of the better sessions:** its error in this mode was {here:.1f} bpm, "
+        f"against {live['P01']:.1f} bpm over all of P01's sessions "
+        f"and {live['P02']:.1f} bpm over P02's.*"
     )
 
 
@@ -78,7 +79,7 @@ def conditions(p: pd.DataFrame) -> str:
 
 def estimators(e: pd.DataFrame) -> str:
     names = {"tracked_offline": "Tracked, offline (main result)",
-             "live": "Live: every step uses past frames only",
+             "live": "Played back as if live: past frames only",
              "independent": "Each window on its own"}  # fmt: skip
     rows = []
     for key, name in names.items():

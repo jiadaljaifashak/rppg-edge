@@ -1,4 +1,4 @@
-"""Ground-truth HR from the aligned fingertip PPG (spec section 6.8).
+"""Ground-truth HR from the aligned fingertip PPG.
 
     python -m gt.ppg_hr <session>      # data/derived/<id>/gt_ppg.npz -> gt_hr_windows.csv
 

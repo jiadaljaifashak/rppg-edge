@@ -1,4 +1,4 @@
-"""Agreement between camera and sensor heart rate (spec section 7.2)."""
+"""Agreement between camera and sensor heart rate."""
 
 from __future__ import annotations
 

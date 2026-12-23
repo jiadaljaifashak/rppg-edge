@@ -4,7 +4,6 @@
 // Library: SparkFun MAX3010x Pulse and Proximity Sensor Library.
 // Wiring: MAX30102 VIN -> 3V3, GND -> GND, SDA -> GPIO6, SCL -> GPIO7.
 //         Sync LED: GPIO1 -> 220 ohm -> LED anode, LED cathode -> GND.
-//         (Moved from the spec's GPIO4: this board's pin-4 header joint is unreliable.)
 //
 // Serial 115200 baud, newline-terminated ASCII lines:
 //   D,<micros>,<ir>,<red>   one sensor sample (100 Hz)
@@ -39,7 +38,7 @@ enum StatusMode { STATUS_OFF, STATUS_ON, STATUS_WARN };
 constexpr uint32_t SERIAL_BAUD = 115200;
 constexpr uint32_t I2C_HZ = 400000;  // fast mode: FIFO reads keep up easily at 100 Hz
 
-// Sensor settings (spec section 4). LED_POWER is the LED current: 0x1F ~ 6.4 mA. Raise it
+// Sensor settings. LED_POWER is the LED current: 0x1F ~ 6.4 mA. Raise it
 // if the IR signal is weak, lower it if the ADC saturates (values near 262143).
 constexpr byte LED_POWER = 0x1F;
 constexpr byte SAMPLE_AVG = 1;

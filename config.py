@@ -29,7 +29,7 @@ LANDMARK_MAX_SIDE = 640
 # --------------------------------------------------------------------------- ROIs
 # Polygon vertex indices into the 478-point MediaPipe face mesh, ordered around the outline.
 # "_r" / "_l" are the *participant's* right / left (image left / right on a non-mirrored rear
-# camera). TODO(jiad): verify on a real recording with `python -m rppg.roi <video> --viz`
+# camera). Check them on a recording with `python -m rppg.roi <video> --viz`
 # and adjust if a polygon touches eyebrows, eyes, nostrils, mouth or hairline.
 ROI_POLYGONS: dict[str, list[int]] = {
     "forehead": [69, 108, 151, 337, 299, 333, 336, 9, 107, 104],
@@ -103,6 +103,6 @@ MIN_SYNC_MATCHES = 3
 # Analysed part of a recording: this long after the last start flash until this long before the
 # first end flash, so settling down and getting up are never analysed
 ANALYSIS_MARGIN_S = (1.5, 0.5)
-# Shutter time assumed when refining LED edges to sub-frame precision (spec: 1/50 or 1/100).
+# Shutter time assumed when refining LED edges to sub-frame precision (protocol: 1/50 or 1/100).
 # Recorded per session in meta.json; this is only the fallback.
 DEFAULT_EXPOSURE_S = 1 / 50
