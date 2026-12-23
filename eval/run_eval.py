@@ -9,7 +9,8 @@ Outputs (heart rates and errors in bpm):
   windows.csv      one row per window x method x ROI, including rejected sensor windows
   sessions.csv     agreement per session and method (combined ROI)
   summary.csv      agreement per group (all, participant, condition, ...) and method
-  estimators.csv   what tracking adds: offline (main) / causal (past only) / independent windows
+  estimators.csv   what tracking adds: offline (main) / causal (tracker sees the past
+                   only) / live (every step sees the past only) / independent windows
   roi.csv          forehead and cheeks separately
   sync.csv         LED sync quality and rejected sensor windows per session
 
@@ -29,6 +30,7 @@ import config
 from capture.session_meta import parse_session_id
 from eval.metrics import agreement, cluster_bootstrap_mae
 from gt.ppg_hr import load_uniform, windowed_gt_hr
+from realtime.live import run_on_traces
 from rppg.hr import bandpass
 from rppg.pipeline import prepare, session_window, windows_table
 
@@ -36,6 +38,7 @@ ROIS = ("combined", *config.ROI_NAMES)
 ESTIMATORS = {
     "hr_rppg": "tracked_offline",
     "hr_causal": "tracked_causal",
+    "hr_live": "live",
     "hr_window": "independent",
 }
 PULSE_TOL_HZ = 0.12  # search range around the sensor HR for the pulse strength
@@ -79,6 +82,12 @@ def evaluate_session(session: str) -> tuple[pd.DataFrame, dict]:
     )
     est = est.rename(columns={"hr_tracked_bpm": "hr_rppg", "hr_tracked_causal_bpm": "hr_causal",
                               "hr_bpm": "hr_window", "snr_tracked_db": "snr"})  # fmt: skip
+    readings = run_on_traces(session, start, end)
+    live = pd.DataFrame(
+        {"t_start": [r.t - config.WINDOW_S for r in readings],
+         "hr_live": [r.hr_bpm for r in readings], "roi": "combined", "method": "POS"}
+    )  # fmt: skip
+    est = est.merge(live, on=["t_start", "roi", "method"], how="left", validate="1:1")
     gt = windowed_gt_hr(load_uniform(session), np.unique(est.t_start))
     gt = gt.rename(columns={"hr_gt_bpm": "hr_gt", "valid": "gt_valid", "reason": "gt_reason"})
     df = est.merge(gt[["t_start", "hr_gt", "gt_valid", "gt_reason"]], on="t_start", validate="m:1")
@@ -163,6 +172,8 @@ def main() -> None:
     for col, label in ESTIMATORS.items():
         vc = paired(windows[windows.roi == "combined"], col)
         for (who, method), g in vc.groupby(["participant", "method"]):
+            if col == "hr_live" and method != "POS":
+                continue  # the live version runs POS only
             est_rows.append({"estimator": label, "participant": who, "method": method,
                              **_row(g, col)})  # fmt: skip
     roi_rows = [

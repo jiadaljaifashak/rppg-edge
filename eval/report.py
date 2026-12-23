@@ -66,7 +66,7 @@ def conditions(p: pd.DataFrame) -> str:
 
 def estimators(e: pd.DataFrame) -> str:
     names = {"tracked_offline": "Tracked, offline (main result)",
-             "tracked_causal": "Tracked, past only (as a live app would)",
+             "live": "Live: every step uses past frames only",
              "independent": "Each window on its own"}  # fmt: skip
     rows = []
     for key, name in names.items():
@@ -82,6 +82,29 @@ def rois(r: pd.DataFrame) -> str:
         g = r[(r.roi == roi) & (r.method == "POS")].set_index("participant").mae
         rows.append([name, f"{g['P02']:.1f}", f"{g['P01']:.1f}"])
     return table(rows, ["POS, skin area", "P02 MAE", "P01 MAE"])
+
+
+def latency(z: pd.DataFrame) -> str:
+    names = {"landmarks": "Find the face", "colour": "Average the skin colour",
+             "heart rate": "Heart rate (once a second)",
+             "average frame, camera input": "**Average per frame**"}  # fmt: skip
+    sizes = list(dict.fromkeys(z["size"]))
+    rows = []
+    for key, name in names.items():
+        g = z[z.stage == key].set_index("size")
+        rows.append([name, *(f"{g.median_ms[s]:.1f} ({g.p95_ms[s]:.1f})" for s in sizes)])
+    e = z.iloc[0]
+    full = z[z["size"] == sizes[0]].set_index("stage")
+    worst = full.p95_ms["landmarks"] + full.p95_ms["colour"] + full.p95_ms["heart rate"]
+    decode = z[z.stage == "decode"].median_ms.median()
+    return (
+        table(rows, ["Step, ms", *(s.replace("x", " x ") for s in sizes)])
+        + f"\n\nMedian, with the 95th percentile in brackets. {e.cpu}, {e.os}, Python {e.python}, "
+        f"MediaPipe {e.mediapipe}; no graphics card used. The average spreads the heart-rate step "
+        f"over 30 frames. Even a slow full-size frame that includes it takes about {worst:.0f} ms, "
+        "and a 30 fps camera leaves 33 ms. Reading the phone's video file and drawing the demo "
+        f"window come on top (reading: about {decode:.0f} ms per frame)."
+    )
 
 
 def quality(y: pd.DataFrame) -> str:
@@ -122,6 +145,7 @@ def main() -> None:
         "estimators": estimators(read("estimators")),
         "rois": rois(read("roi")),
         "quality": quality(read("sync")),
+        "latency": latency(read("latency")),
     }
     text = fill(README.read_text(encoding="utf-8"), blocks)
     README.write_text(text, encoding="utf-8", newline="\n")

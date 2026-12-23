@@ -138,12 +138,12 @@ rough guide. [Scatter plot](results/scatter.png).
 | POS heart rate from | P02 MAE | P01 MAE |
 | --- | --- | --- |
 | Tracked, offline (main result) | 0.6 | 5.3 |
-| Tracked, past only (as a live app would) | 1.1 | 9.6 |
+| Live: every step uses past frames only | 1.0 | 11.2 |
 | Each window on its own | 5.2 | 14.2 |
 <!-- estimators:end -->
 
-Tracking matters a lot. The offline tracker sees the whole recording, so a live app should expect the
-second row.
+Tracking matters a lot. The main result looks at the whole recording, so a live app should expect the
+second row, which is clearly worse for P01.
 
 <!-- rois:start -->
 | POS, skin area | P02 MAE | P01 MAE |
@@ -153,6 +153,19 @@ second row.
 | Right cheek | 6.6 | 28.2 |
 | Left cheek | 9.3 | 21.1 |
 <!-- rois:end -->
+
+### Speed
+
+<!-- latency:start -->
+| Step, ms | 1080 x 1920 | 360 x 640 | 180 x 320 |
+| --- | --- | --- | --- |
+| Find the face | 8.1 (8.8) | 6.6 (7.3) | 6.6 (7.6) |
+| Average the skin colour | 1.0 (1.1) | 0.3 (0.3) | 0.2 (0.3) |
+| Heart rate (once a second) | 20.7 (22.8) | 20.8 (23.0) | 20.8 (22.3) |
+| **Average per frame** | 9.7 (10.5) | 7.6 (8.2) | 7.5 (8.5) |
+
+Median, with the 95th percentile in brackets. 12th Gen Intel(R) Core(TM) i3-12100, Windows 11, Python 3.14.7, MediaPipe 1.5.0; no graphics card used. The average spreads the heart-rate step over 30 frames. Even a slow full-size frame that includes it takes about 33 ms, and a 30 fps camera leaves 33 ms. Reading the phone's video file and drawing the demo window come on top (reading: about 8 ms per frame).
+<!-- latency:end -->
 
 ### Data quality
 
@@ -185,9 +198,22 @@ second row.
   Participants can withdraw.
 - **Not a medical device.** Don't use it for diagnosis or health decisions.
 
+## Live demo
+
+```bash
+python -m realtime.demo P01_C1_s24fe     # replay your own recording as if it were live
+python -m realtime.demo --source 0       # webcam, or a phone's stream URL
+```
+
+It shows the skin areas, heart rate, pulse and time per step, with the fingertip sensor beside it
+for recorded sessions. The replay needs a video, which this repository doesn't include. A webcam or
+phone stream is compressed more than the recordings used here, so expect it to be less accurate; it
+hasn't been measured.
+
 ## Reproduce
 
-Every table and figure above is rebuilt from the published data, with no videos or hardware:
+Every result above is rebuilt from the published data, with no videos or hardware. The exception is
+the speed table: its times come from `python -m realtime.benchmark <session>`, which needs a video.
 
 ```bash
 python -m venv .venv
@@ -225,6 +251,7 @@ python -m rppg.extract P01_C1_s24fe
 | `rppg/` | video to heart rate |
 | `gt/` | fingertip signal to reference heart rate |
 | `eval/`, `results/` | metrics, figures, tables |
+| `realtime/` | live demo and speed test |
 | `data/derived/` | published data |
 
 ## References

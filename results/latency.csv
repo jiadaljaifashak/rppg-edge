@@ -1,0 +1,22 @@
+size,stage,n,median_ms,p95_ms,mean_ms,cpu,os,python,mediapipe,opencv
+1080x1920,decode,870,7.98,9.84,8.22,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+1080x1920,resize,870,0.02,0.02,0.02,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+1080x1920,landmarks,870,8.05,8.77,8.14,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+1080x1920,colour,870,0.97,1.10,0.99,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+1080x1920,heart rate,20,20.73,22.80,19.00,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+1080x1920,"average frame, camera input",870,9.73,10.46,9.82,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+1080x1920,"average frame, video file",870,17.82,19.89,18.06,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+360x640,decode,870,7.72,9.69,7.96,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+360x640,resize,870,1.48,1.71,1.50,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+360x640,landmarks,870,6.63,7.26,6.73,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+360x640,colour,870,0.27,0.31,0.28,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+360x640,heart rate,20,20.83,23.00,19.09,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+360x640,"average frame, camera input",870,7.60,8.25,7.70,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+360x640,"average frame, video file",870,16.91,18.97,17.15,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+180x320,decode,870,7.85,9.91,8.12,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+180x320,resize,870,1.71,2.18,1.77,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+180x320,landmarks,870,6.64,7.59,6.76,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+180x320,colour,870,0.20,0.26,0.21,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+180x320,heart rate,20,20.81,22.26,19.25,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+180x320,"average frame, camera input",870,7.55,8.51,7.66,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
+180x320,"average frame, video file",870,17.27,19.40,17.55,12th Gen Intel(R) Core(TM) i3-12100,Windows 11,3.14.7,1.5.0,5.1.0
