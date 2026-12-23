@@ -16,5 +16,23 @@
     "n_edges": 6,
     "n_sync": 6,
     "drift_fitted": true
+  },
+  "participant": "P02",
+  "condition": "C1",
+  "condition_desc": "still, room light",
+  "device": "s24fe",
+  "recording": {
+    "date": "2026-12-22",
+    "camera": "rear",
+    "camera_mode": "pro",
+    "resolution": "1920x1080",
+    "fps": "30",
+    "iso": "320",
+    "shutter": "1/50",
+    "wb_kelvin": "4500",
+    "focus": "manual",
+    "lighting": "2 ceiling lights and the tripod light on",
+    "fitzpatrick": "IV",
+    "notes": ""
   }
 }
