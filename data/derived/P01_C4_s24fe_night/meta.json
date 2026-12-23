@@ -1,0 +1,39 @@
+{
+  "led_roi": [
+    0,
+    1500,
+    400,
+    420
+  ],
+  "led_measure": "red",
+  "exposure_s": 0.02,
+  "sync": {
+    "a": 0.9999610173677524,
+    "b": -731.1090512272353,
+    "residual_rms_s": 0.00016457436194600167,
+    "drift_ppm": -38.98263224755283,
+    "n_matched": 6,
+    "n_edges": 6,
+    "n_sync": 6,
+    "drift_fitted": true
+  },
+  "participant": "P01",
+  "condition": "C4",
+  "condition_desc": "talking",
+  "device": "s24fe",
+  "time_of_day": "night",
+  "recording": {
+    "date": "2026-12-23",
+    "camera": "rear",
+    "camera_mode": "pro",
+    "resolution": "1920x1080",
+    "fps": "30",
+    "iso": "320",
+    "shutter": "1/50",
+    "wb_kelvin": "4500",
+    "focus": "manual",
+    "lighting": "2 ceiling lights and the tripod light on",
+    "fitzpatrick": "IV",
+    "notes": ""
+  }
+}

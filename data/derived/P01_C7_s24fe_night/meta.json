@@ -1,0 +1,39 @@
+{
+  "led_roi": [
+    0,
+    1500,
+    400,
+    420
+  ],
+  "led_measure": "red",
+  "exposure_s": 0.02,
+  "sync": {
+    "a": 1.0000339134728038,
+    "b": -1068.9688680028407,
+    "residual_rms_s": 0.00022527604317944982,
+    "drift_ppm": 33.913472803792644,
+    "n_matched": 6,
+    "n_edges": 6,
+    "n_sync": 6,
+    "drift_fitted": true
+  },
+  "participant": "P01",
+  "condition": "C7",
+  "condition_desc": "still, room light, default camera mode (auto settings)",
+  "device": "s24fe",
+  "time_of_day": "night",
+  "recording": {
+    "date": "2026-12-23",
+    "camera": "rear",
+    "camera_mode": "auto",
+    "resolution": "1920x1080",
+    "fps": "30",
+    "iso": "auto",
+    "shutter": "auto",
+    "wb_kelvin": "auto",
+    "focus": "auto",
+    "lighting": "2 ceiling lights and the tripod light on",
+    "fitzpatrick": "IV",
+    "notes": ""
+  }
+}
