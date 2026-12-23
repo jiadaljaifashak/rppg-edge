@@ -242,11 +242,19 @@ Run the tests with `python -m pytest`. They use synthetic signals with known ans
 | Breadboard, jumper wires, USB-C cable | connections |
 | Phone and tripod (Samsung Galaxy S24 FE here) | records the face |
 
+![The circuit on a breadboard, with the sensor's red light on](docs/photos/circuit.webp)
+
 ![Wiring diagram](docs/wiring.svg)
 
 This is a schematic: go by the pin names printed on your board, not by the positions drawn here. The
 sensor and the LED share the board's ground pin through the breadboard. The pins are set at the top
-of the firmware; avoid GPIO2, 8 and 9, which the chip checks when it starts.
+of the firmware; avoid GPIO2, 8 and 9, which the chip checks when it starts. Wire colours in the photos differ from
+the diagram.
+
+| Recording position | Sync LED |
+|---|---|
+| ![Chair facing a ring light with a phone holder](docs/photos/recording_setup.webp) | ![LED taped to the end of a steel ruler](docs/photos/led_mount.webp) |
+| The phone sits in the ring light's holder, facing the chair. | The LED is taped to a ruler, so it stays still at the edge of the picture. |
 
 ## Record your own
 
