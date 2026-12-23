@@ -74,6 +74,7 @@ def parse_session_id(session: str) -> dict[str, str]:
         "condition": cond,
         "condition_desc": config.CONDITIONS[cond],
         "device": m.group(3),
+        "time_of_day": "night" if m.group(4) else "",
     }
 
 
@@ -139,8 +140,15 @@ def write_meta(session: str, recording: dict[str, str], root: Path = config.DATA
     return path
 
 
+def recording_date(session: str, root: Path = config.DATA_RAW) -> str:
+    """Day the sensor log was written; today if there is no log (settings are often typed later)."""
+    p = root / session / "sensor.csv"
+    d = date.fromtimestamp(p.stat().st_mtime) if p.exists() else date.today()
+    return d.isoformat()
+
+
 def ask(session: str, defaults: dict[str, str], accept: bool) -> dict[str, str]:
-    out = {"date": date.today().isoformat()}
+    out = {"date": recording_date(session)}
     for key, question in FIELDS.items():
         while True:
             d = defaults.get(key, "")

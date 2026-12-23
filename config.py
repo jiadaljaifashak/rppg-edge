@@ -84,7 +84,8 @@ CONDITIONS: dict[str, str] = {
     "C7": "still, room light, default camera mode (auto settings)",
 }
 DEVICES = ("s24fe", "tabs10fe", "droidcam")
-SESSION_ID_PATTERN = r"^P(\d{2})_C([1-7])_(s24fe|tabs10fe|droidcam)$"
+# Optional _night: the same condition repeated after dark (no daylight through the curtains)
+SESSION_ID_PATTERN = r"^P(\d{2})_C([1-7])_(s24fe|tabs10fe|droidcam)(_night)?$"
 
 # --------------------------------------------------------------------------- hardware (M1)
 SERIAL_PORT = "COM3"  # ESP32-C3 SuperMini native USB on the recording PC; override with --port

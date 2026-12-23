@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime
 
 import pytest
 
 from capture.session_meta import (
     defaults_for,
     parse_session_id,
+    recording_date,
     validate,
     write_meta,
 )
@@ -19,6 +21,9 @@ def test_parse_session_id():
     ids = parse_session_id("P01_C6_s24fe")
     assert ids["participant"] == "P01" and ids["condition"] == "C6"
     assert ids["device"] == "s24fe" and "squats" in ids["condition_desc"]
+    assert ids["time_of_day"] == ""
+    night = parse_session_id("P01_C6_s24fe_night")
+    assert night["condition"] == "C6" and night["time_of_day"] == "night"
     for bad in ("P1_C1_s24fe", "P01_C9_s24fe", "P01_C1_iphone", "test_sync2", "name_C1_s24fe"):
         with pytest.raises(ValueError):
             parse_session_id(bad)
@@ -71,3 +76,12 @@ def test_skin_type_is_never_offered_to_another_participant(tmp_path):
     assert other["camera"] == "rear" and other["fitzpatrick"] == ""
     assert defaults_for("P02_C7_s24fe", tmp_path)["fitzpatrick"] == ""
     assert defaults_for("P01_C3_s24fe", tmp_path)["fitzpatrick"] == "IV"
+
+
+def test_recording_date_comes_from_the_sensor_log(tmp_path):
+    p = tmp_path / "P01_C1_s24fe" / "sensor.csv"
+    p.parent.mkdir()
+    p.write_text("x")
+    noon = datetime(2026, 12, 21, 12).timestamp()
+    os.utime(p, (noon, noon))
+    assert recording_date("P01_C1_s24fe", tmp_path) == "2026-12-21"
