@@ -232,15 +232,27 @@ pip install -r requirements.txt
 
 Run the tests with `python -m pytest`. They use synthetic signals with known answers.
 
+## Hardware
+
+| Part | Job |
+|---|---|
+| MAX30102 module | fingertip pulse, 100 readings per second |
+| ESP32-C3 SuperMini | reads the sensor, flashes the LED, sends both to the computer over USB |
+| Red LED and 220 Ω resistor | flashes the camera can see, to line up the two clocks |
+| Breadboard, jumper wires, USB-C cable | connections |
+| Phone and tripod (Samsung Galaxy S24 FE here) | records the face |
+
+![Wiring diagram](docs/wiring.svg)
+
+This is a schematic: go by the pin names printed on your board, not by the positions drawn here. The
+sensor and the LED share the board's ground pin through the breadboard. The pins are set at the top
+of the firmware; avoid GPIO2, 8 and 9, which the chip checks when it starts.
+
 ## Record your own
 
-| Part | Connects to |
-|---|---|
-| MAX30102 VIN, GND | ESP32-C3 SuperMini 3V3, GND |
-| MAX30102 SDA, SCL | GPIO6, GPIO7 |
-| Sync LED, through 220 Ω | GPIO1, other leg to GND |
-
-1. Upload [firmware/max30102_logger](firmware/max30102_logger/max30102_logger.ino).
+1. In the Arduino IDE, install the ESP32 boards and the SparkFun MAX3010x library. Choose "ESP32C3 Dev
+   Module", turn on "USB CDC On Boot", and upload
+   [firmware/max30102_logger](firmware/max30102_logger/max30102_logger.ino).
 2. Set the phone to 1080p, 30 fps, ISO 320, 1/50 s, 4500 K and manual focus. Put the LED in view.
 3. Record, following the [checklist](docs/recording_checklist.md):
 

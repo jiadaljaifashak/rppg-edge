@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#222">
+  <title>Wiring: MAX30102 and sync LED to an ESP32-C3 SuperMini</title>
+  <rect width="900" height="400" fill="#fff"/>
+  <g fill="#f4f6f8" stroke="#444" stroke-width="2">
+    <rect x="40" y="60" width="200" height="240" rx="10"/>
+    <rect x="400" y="60" width="210" height="240" rx="10"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="140" y="38" font-weight="bold">MAX30102 pulse sensor</text>
+    <text x="505" y="38" font-weight="bold">ESP32-C3 SuperMini</text>
+    <text x="770" y="38" font-weight="bold">Sync LED</text>
+    <text x="110" y="170" font-size="14" fill="#666">finger</text>
+    <text x="110" y="188" font-size="14" fill="#666">rests here</text>
+    <text x="505" y="372" font-size="14" fill="#666">USB-C to the computer: power and data</text>
+  </g>
+  <circle cx="110" cy="175" r="44" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <g fill="none" stroke-width="4">
+    <path d="M240 100H400" stroke="#c62828"/>
+    <path d="M240 150H400" stroke="#222"/>
+    <path d="M240 210H400" stroke="#0072b2"/>
+    <path d="M240 260H400" stroke="#d98e00"/>
+    <path d="M610 120H660M735 120H800V165M800 200V240H610" stroke="#222"/>
+    <path d="M505 300V350" stroke="#777"/>
+  </g>
+  <rect x="660" y="106" width="75" height="28" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <text x="697" y="126" text-anchor="middle" font-size="15">220 Ω</text>
+  <path d="M780 165H820L800 197Z" fill="#e53935" stroke="#222" stroke-width="2"/>
+  <path d="M780 199H820" stroke="#222" stroke-width="4"/>
+  <path d="M828 172l16 -12M832 188l16 -12" stroke="#e53935" stroke-width="2.5"/>
+  <text x="792" y="110" font-size="14" fill="#666">long leg (+)</text>
+  <text x="812" y="228" font-size="14" fill="#666">short leg (−)</text>
+  <g fill="#444">
+    <circle cx="240" cy="100" r="6"/><circle cx="240" cy="150" r="6"/><circle cx="240" cy="210" r="6"/><circle cx="240" cy="260" r="6"/>
+    <circle cx="400" cy="100" r="6"/><circle cx="400" cy="150" r="6"/><circle cx="400" cy="210" r="6"/><circle cx="400" cy="260" r="6"/>
+    <circle cx="610" cy="120" r="6"/><circle cx="610" cy="240" r="6"/>
+  </g>
+  <g text-anchor="end">
+    <text x="226" y="105">VIN</text><text x="226" y="155">GND</text><text x="226" y="215">SDA</text><text x="226" y="265">SCL</text>
+    <text x="596" y="125">GPIO1</text><text x="596" y="245">GND</text>
+  </g>
+  <text x="414" y="105">3V3</text><text x="414" y="155">GND</text><text x="414" y="215">GPIO6</text><text x="414" y="265">GPIO7</text>
+</svg>
