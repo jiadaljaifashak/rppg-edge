@@ -35,5 +35,9 @@
     "lighting": "dim: tripod light only, ceiling lights off",
     "fitzpatrick": "IV",
     "notes": ""
-  }
+  },
+  "analysis_window": [
+    33.06,
+    121.53
+  ]
 }

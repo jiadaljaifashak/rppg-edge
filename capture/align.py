@@ -453,6 +453,18 @@ def plot_sync(path: Path, t, v, edges, fit: SyncFit, s_times, t_ppg, ir) -> None
     plt.close(fig)
 
 
+def analysis_window(s_times: np.ndarray, a: float, b: float) -> tuple[float, float] | None:
+    """Video-time span between the sync bursts (``config.ANALYSIS_MARGIN_S`` inside them)."""
+    bursts = sync_bursts(s_times)
+    if len(bursts) < 2:
+        return None
+    before, after = config.ANALYSIS_MARGIN_S
+    return (
+        round(float(a * bursts[0][-1] + b) + before, 2),
+        round(float(a * bursts[-1][0] + b) - after, 2),
+    )
+
+
 def align_session(
     session: str,
     video: Path | None = None,
@@ -500,7 +512,8 @@ def align_session(
     )
     sync_summary = {k: val for k, val in asdict(fit).items() if k != "pairs"}
     meta.update({"led_roi": list(roi), "led_measure": measure, "exposure_s": exposure_s,
-                 "sync": sync_summary})  # fmt: skip
+                 "sync": sync_summary,
+                 "analysis_window": analysis_window(s_times, fit.a, fit.b)})  # fmt: skip
     meta_path.write_text(json.dumps(meta, indent=2))
     plot_sync(
         config.RESULTS_DEBUG / f"{session}_sync.png",

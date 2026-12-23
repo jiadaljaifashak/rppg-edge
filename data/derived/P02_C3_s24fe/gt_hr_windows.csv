@@ -1,4 +1,5 @@
 session,t_start,t_end,hr_gt_bpm,n_beats,ibi_cv,valid,reason
+P02_C3_s24fe,19.000,29.000,77.140,12,0.014,True,
 P02_C3_s24fe,20.000,30.000,77.192,13,0.014,True,
 P02_C3_s24fe,21.000,31.000,77.190,13,0.014,True,
 P02_C3_s24fe,22.000,32.000,77.327,13,0.014,True,

@@ -34,5 +34,9 @@
     "lighting": "tripod lights only (ceiling lights off)",
     "fitzpatrick": "IV",
     "notes": ""
-  }
+  },
+  "analysis_window": [
+    24.77,
+    113.3
+  ]
 }

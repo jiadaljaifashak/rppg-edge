@@ -34,5 +34,9 @@
     "lighting": "one lamp from the side only, all other lights off",
     "fitzpatrick": "IV",
     "notes": ""
-  }
+  },
+  "analysis_window": [
+    18.97,
+    107.5
+  ]
 }

@@ -6,6 +6,7 @@ traces.npz -> NaN fill -> keyframe-artefact removal -> trim -> uniform resample
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,6 +33,13 @@ class Prepared:
 
 def traces_path(session: str) -> Path:
     return config.DATA_DERIVED / session / "rgb_traces.npz"
+
+
+def session_window(session: str) -> tuple[float, float | None]:
+    """The part between the sync flashes, as stored by ``capture.align``; else everything."""
+    p = config.DATA_DERIVED / session / "meta.json"
+    w = json.loads(p.read_text()).get("analysis_window") if p.exists() else None
+    return (w[0], w[1]) if w else (0.0, None)
 
 
 def prepare(

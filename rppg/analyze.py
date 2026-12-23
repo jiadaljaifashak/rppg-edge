@@ -21,7 +21,7 @@ import numpy as np  # noqa: E402
 
 import config  # noqa: E402
 from rppg.hr import peak_hr_bpm, spectrum  # noqa: E402
-from rppg.pipeline import prepare, run_method, windows_table  # noqa: E402
+from rppg.pipeline import prepare, run_method, session_window, windows_table  # noqa: E402
 
 COLOURS = {"GREEN": "#009E73", "CHROM": "#E69F00", "POS": "#0072B2"}  # Okabe-Ito
 
@@ -117,12 +117,15 @@ def main() -> None:
     )
     ap.add_argument("session")
     ap.add_argument("--roi", default="combined")
-    ap.add_argument("--start", type=float, default=0.0)
-    ap.add_argument("--end", type=float, default=None)
+    ap.add_argument("--start", type=float, help="default: just after the start flashes")
+    ap.add_argument("--end", type=float, help="default: just before the end flashes")
     ap.add_argument("--no-kf-fix", action="store_true", help="skip keyframe-artefact removal")
     ap.add_argument("--no-motion-fix", action="store_true", help="skip motion regression")
     ap.add_argument("--ref", type=float, nargs=2, metavar=("LO", "HI"), help="reference HR band")
     a = ap.parse_args()
+    w0, w1 = session_window(a.session)
+    a.start = w0 if a.start is None else a.start
+    a.end = w1 if a.end is None else a.end
     out = config.RESULTS_DEBUG / f"{a.session}_rppg_{a.roi}.png"
     s = analyze(
         a.session, a.roi, a.start, a.end, out, not a.no_kf_fix, not a.no_motion_fix,

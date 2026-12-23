@@ -100,6 +100,9 @@ SENSOR_MAX_GAP_S = 0.030  # warn on gaps between samples longer than this
 FINGER_IR_MIN = 50_000  # IR below this means no finger on the sensor
 MAX_SYNC_RESIDUAL_S = 0.050
 MIN_SYNC_MATCHES = 3
+# Analysed part of a recording: this long after the last start flash until this long before the
+# first end flash, so settling down and getting up are never analysed
+ANALYSIS_MARGIN_S = (1.5, 0.5)
 # Shutter time assumed when refining LED edges to sub-frame precision (spec: 1/50 or 1/100).
 # Recorded per session in meta.json; this is only the fallback.
 DEFAULT_EXPOSURE_S = 1 / 50
